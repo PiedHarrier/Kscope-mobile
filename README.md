@@ -24,3 +24,6 @@ UV-K1(F4HWN v7、KScope-PC.app 起動中) の スペクトラム/ウォーター
 - 受信ログ(本体のRF Log): 範囲メニューの「受信ログ」。本体でKScopeをEXITしてから使う(本体のK5Viewer方式で通信)。一覧は新しい順、CSVはダウンロード/KScopeに保存。参考: UV-Remote
 - 放送FM(76-108MHz): タップするとメインの受信機ではなく本体のFMチップ(広帯域FM)で受信。この帯域では自動受信(しきい値停止)は使えない
 - 設定は次回起動時に復元: 範囲、自動受信/しきい値/戻り時間/追従、スマホ音声/音量、受信モード・帯域・ゲイン、設定パネルの開閉(録音とプリセット選択は保存しない)
+
+License
+Apache License 2.0, see LICENSE and NOTICE. The app API and the packing tools in app/sdk/ are the F4HWN firmware's. The page's font is Selawik (Microsoft, SIL Open Font License 1.1, web/fonts/OFL.txt), carried by the page so that it looks the same on every system.
