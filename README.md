@@ -1,5 +1,6 @@
 # KScope Mobile (初版)
 
+本アプリはhttps://github.com/dobrishinov/uvk1-kscopeを参考に作られています。
 UV-K1(F4HWN v7、KScope-PC.app 起動中) の スペクトラム/ウォーターフォールを表示する Android ネイティブアプリ。
 通信仕様は uvk1-kscope の docs/PROTOCOL.md に従う。USB-C OTG で本体のUSB-Cポートに直接接続する。
 
