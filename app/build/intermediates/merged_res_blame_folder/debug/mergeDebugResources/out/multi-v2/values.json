@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "jp.kscope.mobile.app-mergeDebugResources-2:/values/values.xml",
+            "map": [
+                {
+                    "source": "/home/keikohana/claud/KScopeAndroid/app/src/main/res/values/colors.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "56",
+                        "endOffsets": "107"
+                    }
+                }
+            ]
+        }
+    ]
+}

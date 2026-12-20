@@ -1,0 +1,4 @@
+jp.kscope.mobile:mipmap/ic_launcher_foreground = 0x7f020001
+jp.kscope.mobile:mipmap/ic_launcher_round = 0x7f020002
+jp.kscope.mobile:mipmap/ic_launcher = 0x7f020000
+jp.kscope.mobile:color/ic_launcher_background = 0x7f010000

@@ -1,0 +1,7 @@
+jp.kscope.mobile.app-pngs-0 /home/keikohana/claud/KScopeAndroid/app/build/generated/res/pngs/debug
+jp.kscope.mobile.app-resValues-1 /home/keikohana/claud/KScopeAndroid/app/build/generated/res/resValues/debug
+jp.kscope.mobile.app-packageDebugResources-2 /home/keikohana/claud/KScopeAndroid/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+jp.kscope.mobile.app-packageDebugResources-3 /home/keikohana/claud/KScopeAndroid/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+jp.kscope.mobile.app-debug-4 /home/keikohana/claud/KScopeAndroid/app/build/intermediates/merged_res/debug/mergeDebugResources
+jp.kscope.mobile.app-debug-5 /home/keikohana/claud/KScopeAndroid/app/src/debug/res
+jp.kscope.mobile.app-main-6 /home/keikohana/claud/KScopeAndroid/app/src/main/res
