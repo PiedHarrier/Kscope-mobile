@@ -44,6 +44,8 @@ class MainActivity : Activity() {
     private var issWasVisible = false
     private var lastSstvPaint = 0L
     private var lastIssTuneHz = 0.0
+    // SSTV/ISS base frequency; editable while the ISS tracker is active.
+    private var sstvBaseFrequencyHz = 437_550_000L
     private val locationListener = object : LocationListener {
         override fun onLocationChanged(location: Location) {
             issTracker?.updateLocation(location)
@@ -342,13 +344,40 @@ class MainActivity : Activity() {
         sstvStatus = status
         val image = ImageView(this).apply { adjustViewBounds = true; scaleType = ImageView.ScaleType.FIT_CENTER; setBackgroundColor(Color.BLACK) }
         sstvImage = image
+        val freqRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val freqInput = EditText(this).apply {
+            setText("%.3f".format(java.util.Locale.US, sstvBaseFrequencyHz / 1_000_000.0))
+            setTextColor(Color.WHITE); setHintTextColor(Color.LTGRAY); textSize = 16f
+            hint = "周波数 MHz"; setSingleLine(true)
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setSelectAllOnFocus(true)
+        }
+        freqRow.addView(freqInput, LinearLayout.LayoutParams(0, dp(48), 1f))
+        freqRow.addView(Button(this).apply {
+            text = "145.800"
+            setOnClickListener { freqInput.setText("145.800"); applySstvFrequency(freqInput) }
+        })
+        freqRow.addView(Button(this).apply {
+            text = "437.550"
+            setOnClickListener { freqInput.setText("437.550"); applySstvFrequency(freqInput) }
+        })
+        val setFreq = Button(this).apply { text = "設定"; setOnClickListener { applySstvFrequency(freqInput) } }
+
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val auto = Switch(this).apply { text = "ISS自動追尾"; setTextColor(Color.WHITE); textSize = 14f }
         row.addView(auto)
-        val start = Button(this).apply { text = "受信開始"; setOnClickListener { startSstvReception(); status.text = "145.800 MHz / Robot36受信中" } }
+        val start = Button(this).apply {
+            text = "受信開始"
+            setOnClickListener {
+                startSstvReception()
+                status.text = "%.3f MHz / Robot36受信中".format(java.util.Locale.US, sstvBaseFrequencyHz / 1_000_000.0)
+            }
+        }
         val stop = Button(this).apply { text = "停止"; setOnClickListener { stopSstvReception(); status.text = "受信停止" } }
         row.addView(start); row.addView(stop)
         box.addView(status)
+        box.addView(freqRow)
+        box.addView(setFreq)
         box.addView(row)
         box.addView(image, LinearLayout.LayoutParams(MATCH_PARENT, dp(260)))
         val hint = TextView(this).apply {
@@ -368,6 +397,26 @@ class MainActivity : Activity() {
         sstvDialog?.show()
     }
 
+    private fun applySstvFrequency(input: EditText) {
+        val mhz = input.text.toString().trim().toDoubleOrNull()
+        if (mhz == null || mhz < 18.0 || mhz > 620.0) {
+            input.error = "18～620 MHzで入力してください"
+            return
+        }
+        val newHz = (mhz * 1_000_000.0).toLong()
+        sstvBaseFrequencyHz = newHz
+        issTracker?.baseFrequencyHz = newHz.toDouble()
+        lastIssTuneHz = 0.0
+        val active = sstvDecoder != null
+        if (active && (!issAutoEnabled || issWasVisible) && ::link.isInitialized && link.isOpen) {
+            link.write(Proto.listen(newHz / 10L, false))
+            link.write(Proto.audio(1, false, false, true))
+        }
+        sstvStatus?.text = "基準周波数 %.3f MHz".format(java.util.Locale.US, newHz / 1_000_000.0) +
+            if (issAutoEnabled) "（ISS追尾に反映）" else "（手動受信）"
+        Toast.makeText(this, "SSTV基準周波数を %.3f MHz に設定".format(java.util.Locale.US, newHz / 1_000_000.0), Toast.LENGTH_SHORT).show()
+    }
+
     private fun startSstvReception() {
         if (!::link.isInitialized || !link.isOpen) {
             Toast.makeText(this, "先にKScopeを無線機へ接続してください", Toast.LENGTH_LONG).show(); return
@@ -377,7 +426,7 @@ class MainActivity : Activity() {
         link.write(Proto.stop())
         link.write(Proto.rx(1, 5, 0)) // FM / wide filter / automatic gain
         link.write(Proto.squelch(2)) // keep the audio stream open even during quiet SSTV sync
-        link.write(Proto.listen(14_580_000L, false))
+        link.write(Proto.listen(sstvBaseFrequencyHz / 10L, false))
         link.write(Proto.audio(1, false, false, true)) // 19.2 kHz mono
         if (phoneSw.isChecked) player.start()
     }
@@ -429,6 +478,7 @@ class MainActivity : Activity() {
                 sstvStatus?.text = "ISS通過終了。次の通過を待機中"
             }
         }
+        issTracker?.baseFrequencyHz = sstvBaseFrequencyHz.toDouble()
         issTracker?.start(loc)
     }
 

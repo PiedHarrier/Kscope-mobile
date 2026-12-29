@@ -17,20 +17,22 @@ class IssTracker(
     @Volatile private var active = false
     private var lastFetch = 0L
     @Volatile private var fetching = false
+    /** User-selected SSTV downlink frequency; changing it does not stop tracking. */
+    @Volatile var baseFrequencyHz: Double = 437_550_000.0
     private val tick = object : Runnable {
         override fun run() {
             if (!active) return
             val loc = observer
             val el = elements
-            if (loc == null) onUpdate(0.0, 0.0, 0.0, 145_800_000.0, false, "位置情報を取得中")
-            else if (el == null) onUpdate(0.0, 0.0, 0.0, 145_800_000.0, false, "ISS軌道データ取得中")
+            if (loc == null) onUpdate(0.0, 0.0, 0.0, baseFrequencyHz, false, "位置情報を取得中")
+            else if (el == null) onUpdate(0.0, 0.0, 0.0, baseFrequencyHz, false, "ISS軌道データ取得中")
             else {
                 val now = System.currentTimeMillis()
                 val p = el.look(loc.latitude, loc.longitude, loc.altitude, now)
                 val before = el.look(loc.latitude, loc.longitude, loc.altitude, now - 1000L).rangeKm
                 val after = el.look(loc.latitude, loc.longitude, loc.altitude, now + 1000L).rangeKm
                 val radialKmS = (after - before) / 2.0
-                val hz = 145_800_000.0 * (1.0 - radialKmS * 1000.0 / 299_792_458.0)
+                val hz = baseFrequencyHz * (1.0 - radialKmS * 1000.0 / 299_792_458.0)
                 val visible = p.elevation >= 8.0
                 onUpdate(p.elevation, p.azimuth, p.rangeKm, hz, visible,
                     if (visible) "ISS受信可能・自動追尾中" else "ISS待機中（仰角8°以上で自動受信）")
