@@ -28,3 +28,12 @@ UV-K1(F4HWN v7、KScope-PC.app 起動中) の スペクトラム/ウォーター
 
 License
 Apache License 2.0, see LICENSE and NOTICE. The app API and the packing tools in app/sdk/ are the F4HWN firmware's. The page's font is Selawik (Microsoft, SIL Open Font License 1.1, web/fonts/OFL.txt), carried by the page so that it looks the same on every system.
+
+
+## SSTV Robot36 / ISSソフトウェア追尾（追加）
+- 上部の「SSTV / ISS」から受信画面を開き、「受信開始」で145.800 MHz FMの19.2 kHz音声を取り込み、Robot36カラーを320×240で復号します。
+- 「ISS自動追尾」を有効にするとGPS位置を取得し、CelesTrakからISS（NORAD 25544）のTLEを取得します。仰角8度以上で自動受信を開始し、通過中はドップラー補正した周波数へQSY、仰角が下がると受信を終了してスイープへ戻します。
+- 追尾方式はソフトウェア追尾です。アンテナの方位・仰角は画面表示のみで、アンテナローテーターは制御しません。
+- 軌道計算はTLEを用いた簡易二体/J2近似です。SGP4完全実装ではないため、予測仰角・通過時刻・ドップラー補正には誤差があり得ます。実運用前に実際のISSパスと照合してください。
+- インターネット接続と位置情報の許可が必要です。受信周波数145.800 MHzはISSのSSTV運用時に限り使用してください。ISS側のSSTV運用は常時行われているわけではありません。
+- Robot36復号コードは別途同梱の `ROBOT36-LICENSE` に従います。
